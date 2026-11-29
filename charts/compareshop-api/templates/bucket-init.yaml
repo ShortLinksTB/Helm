@@ -23,8 +23,12 @@ spec:
             - >-
               export MC_HOST_minio="http://$MINIO_ROOT_USER:$MINIO_ROOT_PASSWORD@{{ trimPrefix "http://" .Values.env.minioEndpoint }}" &&
               mc mb --ignore-existing minio/{{ .Values.env.minioBucket }} &&
+              {{- if .Values.minio.publicRead }}
               printf '%s\n' '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::{{ .Values.env.minioBucket }}/*"]}]}' > /tmp/anonymous-readonly.json &&
               mc anonymous set-json /tmp/anonymous-readonly.json minio/{{ .Values.env.minioBucket }} &&
+              {{- else }}
+              mc anonymous set none minio/{{ .Values.env.minioBucket }} &&
+              {{- end }}
               mc anonymous get minio/{{ .Values.env.minioBucket }}
           env:
             - name: MINIO_ROOT_USER

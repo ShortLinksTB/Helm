@@ -125,19 +125,19 @@ spec:
 
               APP_ACCESS_KEY = os.environ["APP_ACCESS_KEY"]
               APP_SECRET_NAME = os.environ["APP_SECRET_NAME"]
-              POLICY_NAME = "compareshop-files-app"
+              POLICY_NAME = {{ .Values.env.minioAppPolicyName | quote }}
               POLICY = {
                   "Version": "2012-10-17",
                   "Statement": [
                       {
                           "Effect": "Allow",
                           "Action": ["s3:ListBucket"],
-                          "Resource": ["arn:aws:s3:::compareshop-files"],
+                          "Resource": ["arn:aws:s3:::{{ .Values.env.minioBucket }}"],
                       },
                       {
                           "Effect": "Allow",
                           "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-                          "Resource": ["arn:aws:s3:::compareshop-files/*"],
+                          "Resource": ["arn:aws:s3:::{{ .Values.env.minioBucket }}/*"],
                       },
                   ],
               }
@@ -216,7 +216,7 @@ spec:
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: APP_ACCESS_KEY
-              value: "compareshop-files"
+              value: {{ .Values.env.minioAppAccessKey | quote }}
             - name: APP_SECRET_NAME
               value: {{ .Values.env.minioAppCredentialsSecretName | quote }}
             - name: MINIO_ENDPOINT
