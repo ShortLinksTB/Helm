@@ -34,6 +34,13 @@ spec:
         releaseName: email-api
         valueFiles:
           - values-prd.yaml
+    - repoURL: git@github.com:ShortLinksTB/Helm.git
+      targetRevision: main
+      path: charts/admin-compare-shop-ui
+      helm:
+        releaseName: admin-compare-shop-ui
+        valueFiles:
+          - values-prd.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: compareshop-prd

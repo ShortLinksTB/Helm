@@ -33,8 +33,8 @@ migration:
 
 env:
   aspnetEnvironment: Production
-  # Optional: admin Keycloak authentication is unavailable until the production realm exists.
-  keycloakAuthority: ""
+  # Enables Keycloak client-role authentication for the production admin UI.
+  keycloakAuthority: https://keycloak.surl.blog/realms/compareshop
   keycloakAudience: compareshop-admin-ui
   authApiAuthority: https://auth.sogia.shop
   authApiIssuer: https://auth.sogia.shop
@@ -55,6 +55,7 @@ env:
   bootstrapSuperAdminSubjects: []
   corsOrigins:
     - https://sogia.shop
+    - https://admin.sogia.shop
   otlpEndpoint: ""
   redisKeyPrefix: "compareshop:"
   redisConnectionStringSecretName: compareshop-api-redis

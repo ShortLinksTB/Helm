@@ -1,0 +1,20 @@
+replicaCount: 1
+
+image:
+  tag: "38fe7da4d2d4cc407a43160dad96a0320269a543"
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+runtimeConfig:
+  apiBaseUrl: https://api.sogia.shop
+  keycloakUrl: https://keycloak.surl.blog
+  keycloakRealm: compareshop
+  keycloakClientId: compareshop-admin-ui
+
+ingress:
+  enabled: true
+  className: nginx
+  host: admin.sogia.shop
+  path: /
+  pathType: Prefix
