@@ -18,6 +18,7 @@ ingress:
   pathType: Prefix
 
 runtimeConfig:
+  apiBaseUrl: https://api-compareshop-dev.giamha.online/api/v1
   authApiUrl: https://auth-compareshop-dev.giamha.online
   turnstileEnabled: false
   turnstileSiteKey: ""
