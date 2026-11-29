@@ -1,5 +1,5 @@
 image:
-  tag: "eb8cb1608ddd33641f9e9b8a762b645f3a299e63"
+  tag: "b547da571dde5ccab75ad88b1e2dd4535a80b78a"
 
 ingress:
   enabled: true
