@@ -20,6 +20,12 @@ ingress:
   path: /
   pathType: Prefix
 
+runtimeConfig:
+  apiBaseUrl: ""
+  keycloakUrl: ""
+  keycloakRealm: ""
+  keycloakClientId: ""
+
 resources:
   requests:
     cpu: 10m

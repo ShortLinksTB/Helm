@@ -1,6 +1,12 @@
 image:
   tag: "4a2655c856519782036dfd7ae9e26013e95decc6"
 
+runtimeConfig:
+  apiBaseUrl: https://api-compareshop-dev.giamha.online
+  keycloakUrl: https://keycloak-shortlink-dev.giamha.online
+  keycloakRealm: shortlink
+  keycloakClientId: compareshop-admin-ui
+
 ingress:
   enabled: true
   className: nginx
