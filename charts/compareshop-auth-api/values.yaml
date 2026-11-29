@@ -41,6 +41,12 @@ pin:
   secretName: compareshop-auth-api-runtime
   pepperKey: pin-pepper
 
+turnstile:
+  enabled: false
+  secretName: ""
+  secretKey: ""
+  hostname: ""
+
 env:
   aspnetEnvironment: Production
   issuer: https://auth-compareshop-dev.giamha.online

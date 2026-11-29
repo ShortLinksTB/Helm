@@ -49,6 +49,17 @@ spec:
               value: {{ .Values.database.applyMigrations | quote }}
             - name: Database__RetryOnFailure
               value: {{ .Values.env.retryOnFailure | quote }}
+            {{- if .Values.turnstile.enabled }}
+            - name: Turnstile__Enabled
+              value: "true"
+            - name: Turnstile__Secret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "turnstile.secretName is required when Turnstile is enabled" .Values.turnstile.secretName | quote }}
+                  key: {{ required "turnstile.secretKey is required when Turnstile is enabled" .Values.turnstile.secretKey | quote }}
+            - name: Turnstile__AllowedHostnames__0
+              value: {{ required "turnstile.hostname is required when Turnstile is enabled" .Values.turnstile.hostname | quote }}
+            {{- end }}
             - name: Jwt__Issuer
               value: {{ .Values.env.issuer | quote }}
             - name: Jwt__Audience
