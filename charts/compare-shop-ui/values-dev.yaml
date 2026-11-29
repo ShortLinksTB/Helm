@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/shortlinkstb/compare-shop-ui
-  tag: "f379ad06af676d6204af1514bf495988767fc58a"
+  tag: "c73abb2d94292890ba4ef6422ac22534e422ac6a"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
