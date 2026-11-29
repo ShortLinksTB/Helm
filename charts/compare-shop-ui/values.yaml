@@ -21,6 +21,7 @@ ingress:
   pathType: Prefix
 
 runtimeConfig:
+  apiBaseUrl: ""
   authApiUrl: ""
   turnstileEnabled: false
   turnstileSiteKey: ""

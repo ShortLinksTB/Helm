@@ -8,6 +8,7 @@ metadata:
 data:
   config.js: |
     window.__APP_CONFIG__ = {
+      API_BASE_URL: {{ .Values.runtimeConfig.apiBaseUrl | quote }},
       AUTH_API_URL: {{ .Values.runtimeConfig.authApiUrl | quote }},
       TURNSTILE_ENABLED: {{ .Values.runtimeConfig.turnstileEnabled }},
       TURNSTILE_SITE_KEY: {{ .Values.runtimeConfig.turnstileSiteKey | quote }}
