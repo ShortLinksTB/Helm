@@ -24,6 +24,18 @@ database:
   connectionStringKey: connection-string
   applyMigrations: false
 
+migration:
+  enabled: false
+  secretName: compareshop-auth-api-migration
+  secretKey: connection-string
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+
 signing:
   secretName: compareshop-auth-api-signing-key
   privateKeyKey: rsa-private-key.pem

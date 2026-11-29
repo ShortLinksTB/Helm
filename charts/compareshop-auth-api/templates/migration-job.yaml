@@ -1,0 +1,66 @@
+{{- if .Values.migration.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-migration" (include "compareshop-auth-api.fullname" .) | trunc 63 | trimSuffix "-" }}
+  labels:
+    {{- include "compareshop-auth-api.labels" . | nindent 4 }}
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "compareshop-auth-api.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --migrate-only
+          env:
+            - name: HOME
+              value: /home/app
+            - name: DOTNET_SKIP_FIRST_TIME_EXPERIENCE
+              value: "true"
+            - name: ASPNETCORE_ENVIRONMENT
+              value: {{ .Values.env.aspnetEnvironment | quote }}
+            - name: ConnectionStrings__Auth
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "migration.secretName is required when migration.enabled is true" .Values.migration.secretName | quote }}
+                  key: {{ required "migration.secretKey is required when migration.enabled is true" .Values.migration.secretKey | quote }}
+          resources:
+            {{- toYaml .Values.migration.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: home
+              mountPath: /home/app
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: home
+          emptyDir:
+            sizeLimit: 64Mi
+{{- end }}
