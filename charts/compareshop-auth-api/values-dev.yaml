@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/shortlinkstb/compareshop-auth-api
-  tag: sha-2eb5bf6fbbfa935d08b77c709c4c4ce024f09e20
+  tag: sha-3dbbc0ff6531a6bfbcbe263d6eb2d4bdf3485cc0
   pullPolicy: IfNotPresent
 
 service:
