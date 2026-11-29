@@ -1,5 +1,8 @@
 replicaCount: 1
 
+minio:
+  publicRead: true
+
 image:
   repository: ghcr.io/shortlinkstb/compareshop-api
   tag: dev
@@ -37,6 +40,8 @@ env:
   minioCredentialsSecretName: compareshop-files-app-credentials
   minioAdminCredentialsSecretName: compareshop-minio-credentials
   minioAppCredentialsSecretName: compareshop-files-app-credentials
+  minioAppAccessKey: compareshop-files
+  minioAppPolicyName: compareshop-files-app
   minioAccessKeySecretKey: access-key
   minioSecretKeySecretKey: secret-key
   corsOrigins: []
