@@ -49,6 +49,8 @@ env:
   redisKeyPrefix: "compareshop:"
   rabbitMqHost: rabbitmq.shortlink-infra-dev.svc.cluster.local
   rabbitMqQueuePrefix: compareshop.
+  redisConnectionStringSecretName: ""
+  redisConnectionStringSecretKey: connection-string
   affiliateRedirectTrustedProxies: []
 
 resources:

@@ -1,0 +1,84 @@
+replicaCount: 1
+
+minio:
+  publicRead: false
+
+image:
+  repository: ghcr.io/shortlinkstb/compareshop-api
+  tag: "44e9863374a27fa1e014a47c58349aa22092e5a4"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+service:
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  host: api.sogia.shop
+  path: /
+  pathType: Prefix
+
+database:
+  secretName: compareshop-api-runtime
+  secretKey: connection-string
+  applyMigrations: false
+
+# The one-off migration Job is intentionally deferred to a separate PR.
+migration:
+  enabled: false
+
+env:
+  aspnetEnvironment: Production
+  keycloakAuthority: "[KEYCLOAK_AUTHORITY]"
+  keycloakAudience: compareshop-admin-ui
+  authApiAuthority: https://auth.sogia.shop
+  authApiIssuer: https://auth.sogia.shop
+  authApiAudience: compareshop-api
+  minioEndpoint: "http://[MINIO_ENDPOINT]"
+  minioBucket: compareshop-files
+  minioUseSsl: true
+  minioPublicEndpoint: "[MINIO_PUBLIC_ENDPOINT]"
+  minioPublicUseSsl: true
+  minioCredentialsSecretName: compareshop-files-app-credentials
+  minioAdminCredentialsSecretName: compareshop-minio-credentials
+  minioAppCredentialsSecretName: compareshop-files-app-credentials
+  minioAppAccessKey: compareshop-files
+  minioAppPolicyName: compareshop-files-app
+  minioAccessKeySecretKey: access-key
+  minioSecretKeySecretKey: secret-key
+  bootstrapSuperAdminSubjects: []
+  corsOrigins:
+    - https://sogia.shop
+  otlpEndpoint: "[OTEL_ENDPOINT]"
+  redisKeyPrefix: "compareshop:"
+  redisConnectionStringSecretName: compareshop-api-redis
+  redisConnectionStringSecretKey: connection-string
+  rabbitMqHost: "[RABBITMQ_HOST]"
+  rabbitMqQueuePrefix: compareshop.
+  rabbitMqCredentialsSecretName: compareshop-api-rabbitmq
+  affiliateRedirectTrustedProxies: []
+
+workers:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: ghcr.io/shortlinkstb/compareshop-api-workers
+    tag: "44e9863374a27fa1e014a47c58349aa22092e5a4"
+    pullPolicy: IfNotPresent
+  database:
+    secretName: compareshop-api-runtime
+    secretKey: connection-string
+  extraEnv: []
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+      ephemeral-storage: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+      ephemeral-storage: 1Gi

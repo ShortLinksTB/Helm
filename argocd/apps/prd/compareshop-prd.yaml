@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: compareshop-prd
+  namespace: argocd
+spec:
+  project: shortlink
+  sources:
+    - repoURL: git@github.com:ShortLinksTB/Helm.git
+      targetRevision: main
+      path: charts/compare-shop-ui
+      helm:
+        releaseName: compare-shop-ui-prd
+        valueFiles:
+          - values-prd.yaml
+    - repoURL: git@github.com:ShortLinksTB/Helm.git
+      targetRevision: main
+      path: charts/compareshop-api
+      helm:
+        releaseName: compareshop-api-prd
+        valueFiles:
+          - values-prd.yaml
+    - repoURL: git@github.com:ShortLinksTB/Helm.git
+      targetRevision: main
+      path: charts/compareshop-auth-api
+      helm:
+        releaseName: compareshop-auth-api-prd
+        valueFiles:
+          - values-prd.yaml
+    - repoURL: git@github.com:ShortLinksTB/Helm.git
+      targetRevision: main
+      path: charts/email-api
+      helm:
+        releaseName: email-api-prd
+        valueFiles:
+          - values-prd.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: compareshop-prd
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

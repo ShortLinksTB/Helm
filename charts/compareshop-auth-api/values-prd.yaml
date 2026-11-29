@@ -1,0 +1,69 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/shortlinkstb/compareshop-auth-api
+  tag: "sha-2eb5bf6fbbfa935d08b77c709c4c4ce024f09e20"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+service:
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  host: auth.sogia.shop
+  path: /
+  pathType: Prefix
+
+database:
+  secretName: compareshop-auth-api-runtime
+  connectionStringKey: connection-string
+  applyMigrations: false
+
+# The one-off migration Job is intentionally deferred to a separate PR.
+migration:
+  enabled: false
+
+signing:
+  secretName: compareshop-auth-api-signing-key
+  privateKeyKey: rsa-private-key.pem
+  mountPath: /run/auth-secrets/signing
+
+outbox:
+  secretName: compareshop-auth-api-runtime
+  encryptionKey: email-outbox-encryption-key
+
+throttle:
+  secretName: compareshop-auth-api-runtime
+  hashKey: throttle-hash-key
+
+pin:
+  secretName: compareshop-auth-api-runtime
+  pepperKey: pin-pepper
+
+rabbitmq:
+  host: "[RABBITMQ_HOST]"
+  secretName: compareshop-auth-api-publisher
+  usernameKey: username
+  passwordKey: password
+
+turnstile:
+  enabled: false
+  secretName: compareshop-auth-api-runtime
+  secretKey: turnstile-secret
+  hostname: sogia.shop
+
+env:
+  aspnetEnvironment: Production
+  issuer: https://auth.sogia.shop
+  audience: compareshop-api
+  keyId: compareshop-auth-prd-1
+  retryOnFailure: true
+  otlpEndpoint: "[OTEL_ENDPOINT]"
+  uiOrigin: https://sogia.shop
+  corsOrigins:
+    - https://sogia.shop
