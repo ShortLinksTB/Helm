@@ -10,28 +10,28 @@ spec:
       targetRevision: main
       path: charts/compare-shop-ui
       helm:
-        releaseName: compare-shop-ui-prd
+        releaseName: compare-shop-ui
         valueFiles:
           - values-prd.yaml
     - repoURL: git@github.com:ShortLinksTB/Helm.git
       targetRevision: main
       path: charts/compareshop-api
       helm:
-        releaseName: compareshop-api-prd
+        releaseName: compareshop-api
         valueFiles:
           - values-prd.yaml
     - repoURL: git@github.com:ShortLinksTB/Helm.git
       targetRevision: main
       path: charts/compareshop-auth-api
       helm:
-        releaseName: compareshop-auth-api-prd
+        releaseName: compareshop-auth-api
         valueFiles:
           - values-prd.yaml
     - repoURL: git@github.com:ShortLinksTB/Helm.git
       targetRevision: main
       path: charts/email-api
       helm:
-        releaseName: email-api-prd
+        releaseName: email-api
         valueFiles:
           - values-prd.yaml
   destination:

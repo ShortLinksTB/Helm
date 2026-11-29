@@ -18,9 +18,9 @@ database:
 
 infra:
   secretName: email-api-infra-credentials
-  rabbitMqHost: "[RABBITMQ_HOST]"
+  rabbitMqHost: rabbitmq.shortlink-infra-prd.svc.cluster.local
   rabbitMqPort: 5672
-  redisConnection: "[REDIS_ENDPOINT]"
+  redisConnection: redis.shortlink-infra-prd.svc.cluster.local:6379
 
 emailSending:
   mode: Mock
@@ -53,7 +53,7 @@ qcRunner:
     secretKey: service-key
     header: X-EmailAPI-Outbox-Key
   rabbitMq:
-    host: "[RABBITMQ_HOST]"
+    host: rabbitmq.shortlink-infra-prd.svc.cluster.local
     port: 5672
   resources:
     requests:

@@ -73,8 +73,10 @@ spec:
               value: {{ .Values.env.minioBucket | quote }}
             - name: Minio__UseSsl
               value: {{ .Values.env.minioUseSsl | quote }}
+            {{- with .Values.env.minioPublicEndpoint }}
             - name: Minio__PublicEndpoint
-              value: {{ .Values.env.minioPublicEndpoint | quote }}
+              value: {{ . | quote }}
+            {{- end }}
             - name: Minio__PublicUseSsl
               value: {{ .Values.env.minioPublicUseSsl | quote }}
             - name: Minio__AccessKey

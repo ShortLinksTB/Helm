@@ -5,7 +5,7 @@ minio:
 
 image:
   repository: ghcr.io/shortlinkstb/compareshop-api
-  tag: "44e9863374a27fa1e014a47c58349aa22092e5a4"
+  tag: "8a48aad9ac850c21602078d8b69ef48ac1eb7b2a"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -33,15 +33,17 @@ migration:
 
 env:
   aspnetEnvironment: Production
-  keycloakAuthority: "[KEYCLOAK_AUTHORITY]"
+  # Optional: admin Keycloak authentication is unavailable until the production realm exists.
+  keycloakAuthority: ""
   keycloakAudience: compareshop-admin-ui
   authApiAuthority: https://auth.sogia.shop
   authApiIssuer: https://auth.sogia.shop
   authApiAudience: compareshop-api
-  minioEndpoint: "http://[MINIO_ENDPOINT]"
+  minioEndpoint: "http://minio.shortlink-infra-prd.svc.cluster.local:9000"
   minioBucket: compareshop-files
-  minioUseSsl: true
-  minioPublicEndpoint: "[MINIO_PUBLIC_ENDPOINT]"
+  minioUseSsl: false
+  # Private bucket: leave unset; code falls back to the internal endpoint.
+  minioPublicEndpoint: ""
   minioPublicUseSsl: true
   minioCredentialsSecretName: compareshop-files-app-credentials
   minioAdminCredentialsSecretName: compareshop-minio-credentials
@@ -53,11 +55,11 @@ env:
   bootstrapSuperAdminSubjects: []
   corsOrigins:
     - https://sogia.shop
-  otlpEndpoint: "[OTEL_ENDPOINT]"
+  otlpEndpoint: ""
   redisKeyPrefix: "compareshop:"
   redisConnectionStringSecretName: compareshop-api-redis
   redisConnectionStringSecretKey: connection-string
-  rabbitMqHost: "[RABBITMQ_HOST]"
+  rabbitMqHost: rabbitmq.shortlink-infra-prd.svc.cluster.local
   rabbitMqQueuePrefix: compareshop.
   rabbitMqCredentialsSecretName: compareshop-api-rabbitmq
   affiliateRedirectTrustedProxies: []
@@ -67,7 +69,7 @@ workers:
   replicaCount: 1
   image:
     repository: ghcr.io/shortlinkstb/compareshop-api-workers
-    tag: "44e9863374a27fa1e014a47c58349aa22092e5a4"
+    tag: "8a48aad9ac850c21602078d8b69ef48ac1eb7b2a"
     pullPolicy: IfNotPresent
   database:
     secretName: compareshop-api-runtime
