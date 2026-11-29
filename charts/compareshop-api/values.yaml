@@ -27,6 +27,18 @@ database:
   secretKey: connection-string
   applyMigrations: false
 
+migration:
+  enabled: false
+  secretName: compareshop-api-migration
+  secretKey: connection-string
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
 env:
   aspnetEnvironment: Production
   keycloakAuthority: https://keycloak-shortlink-dev.giamha.online/realms/shortlink
