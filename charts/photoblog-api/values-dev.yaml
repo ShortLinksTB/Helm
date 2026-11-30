@@ -14,7 +14,7 @@ service:
 ingress:
   enabled: true
   className: nginx
-  host: api-photoblog-dev.giamha.online
+  host: api-photoblog-dev.devivu.fun
 
 database:
   connectionStringSecret:
@@ -42,12 +42,12 @@ env:
 
   aspnetEnvironment: Development
   keycloakRequireHttpsMetadata: true
-  keycloakAuthority: https://auth.giamha.online/realms/shortlink
+  keycloakAuthority: https://auth.devivu.fun/realms/shortlink
   keycloakAudience: account
-  jwtIssuer: https://auth.giamha.online/realms/shortlink
+  jwtIssuer: https://auth.devivu.fun/realms/shortlink
   jwtSigningKeySecretName: photoblog-auth
   jwtSigningKeySecretKey: signing-key
-  minioPublicEndpoint: minio-s3-shortlink-dev.giamha.online
+  minioPublicEndpoint: minio-s3-shortlink-dev.devivu.fun
   minioPublicUseSsl: true
   geoIpFixtureEnabled: true
   geoIpFixtureSuccessIp: 198.51.100.10
@@ -56,8 +56,8 @@ env:
   geoIpFixtureFailureMode: timeout
   geoIpFixtureFailureDelayMilliseconds: 250
   corsOrigins:
-    - https://photoblog-dev.giamha.online
-    - https://admin-photoblog-dev.giamha.online
+    - https://photoblog-dev.devivu.fun
+    - https://admin-photoblog-dev.devivu.fun
 
 fixture:
   enabled: true
@@ -70,7 +70,7 @@ fixture:
         "Markdown": "# Golden Hour Field Notes\n\nA practical guide to finding warm light, shaping shadows, and keeping skin tones natural.\n\nStart with the light behind you, then move until the background falls softly out of focus.",
         "CategoryId": null,
         "Tags": ["Lighting", "Field Notes"],
-        "CoverImage": "https://photoblog-dev.giamha.online/og-image.svg",
+        "CoverImage": "https://photoblog-dev.devivu.fun/og-image.svg",
         "AuthorId": null,
         "Published": true,
         "Excerpt": "A practical guide to finding warm light and shaping shadows."
@@ -82,7 +82,7 @@ fixture:
         "Markdown": "# Backlight Without the Burn\n\n<img src=x onerror=\"alert('unsafe-excerpt')\">\n\nThis excerpt intentionally contains markup-like input so the live rendering gate can verify it is displayed safely as text.",
         "CategoryId": null,
         "Tags": ["Composition", "Safety"],
-        "CoverImage": "https://photoblog-dev.giamha.online/og-image.svg",
+        "CoverImage": "https://photoblog-dev.devivu.fun/og-image.svg",
         "AuthorId": null,
         "Published": true,
         "Excerpt": "<img src=x onerror=\"alert('unsafe-excerpt')\">"

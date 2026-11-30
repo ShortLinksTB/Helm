@@ -7,7 +7,7 @@ emailSending:
   mode: Mock
   sendReal: false
 compareShopUI:
-  baseUrl: https://compareshop-dev.giamha.online
+  baseUrl: https://compareshop-dev.devivu.fun
 outbox:
   enabled: true
 qcRunner:

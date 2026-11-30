@@ -12,7 +12,7 @@ service:
 ingress:
   enabled: true
   className: nginx
-  host: api-compareshop-dev.giamha.online
+  host: api-compareshop-dev.devivu.fun
   path: /
   pathType: Prefix
 
@@ -23,18 +23,18 @@ database:
 
 env:
   aspnetEnvironment: Production
-  keycloakAuthority: https://keycloak-shortlink-dev.giamha.online/realms/shortlink
+  keycloakAuthority: https://keycloak-shortlink-dev.devivu.fun/realms/shortlink
   keycloakAudience: compareshop-admin-ui
-  authApiAuthority: https://auth-compareshop-dev.giamha.online
-  authApiIssuer: https://auth-compareshop-dev.giamha.online
+  authApiAuthority: https://auth-compareshop-dev.devivu.fun
+  authApiIssuer: https://auth-compareshop-dev.devivu.fun
   authApiAudience: compareshop-api
-  minioPublicEndpoint: minio-s3-shortlink-dev.giamha.online
+  minioPublicEndpoint: minio-s3-shortlink-dev.devivu.fun
   minioPublicUseSsl: true
   bootstrapSuperAdminSubjects:
     - 5577d25e-4cec-4d2e-9faf-da3338dcd515
   corsOrigins:
-    - https://compareshop-dev.giamha.online
-    - https://admin-compareshop-dev.giamha.online
+    - https://compareshop-dev.devivu.fun
+    - https://admin-compareshop-dev.devivu.fun
   otlpEndpoint: http://tempo.shortlink-infra-dev.svc.cluster.local:4317
   redisKeyPrefix: "compareshop:"
   rabbitMqHost: rabbitmq.shortlink-infra-dev.svc.cluster.local

@@ -2,14 +2,14 @@ image:
   tag: "38fe7da4d2d4cc407a43160dad96a0320269a543"
 
 runtimeConfig:
-  apiBaseUrl: https://api-compareshop-dev.giamha.online
-  keycloakUrl: https://keycloak-shortlink-dev.giamha.online
+  apiBaseUrl: https://api-compareshop-dev.devivu.fun
+  keycloakUrl: https://keycloak-shortlink-dev.devivu.fun
   keycloakRealm: shortlink
   keycloakClientId: compareshop-admin-ui
 
 ingress:
   enabled: true
   className: nginx
-  host: admin-compareshop-dev.giamha.online
+  host: admin-compareshop-dev.devivu.fun
   path: /
   pathType: Prefix
