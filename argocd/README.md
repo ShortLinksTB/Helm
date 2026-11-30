@@ -29,9 +29,9 @@ Both service sources follow the dev convention:
   reconciled by the corresponding source of `ShortLink`.
 - **`main` - reserved for prd.** Do not add a production source or `argocd/apps/prd/` until
   a separate `[Promote][prd]` issue explicitly scopes it.
-- Existing ingress/DNS configuration is outside these Application manifests. This change does
-  not rename or replace `argocd-shortlink-dev.giamha.online`,
-  `admin-shortlink-dev.giamha.online`, or `app-shortlink-dev.giamha.online`.
+- Existing ingress/DNS configuration is outside these Application manifests. The dev routes use
+  `argocd-shortlink-dev.devivu.fun`, `admin-shortlink-dev.devivu.fun`, and
+  `app-shortlink-dev.devivu.fun`; Cloudflare routing is managed separately.
 
 ## Application convention
 

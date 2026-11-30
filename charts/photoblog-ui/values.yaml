@@ -35,8 +35,8 @@ service:
   port: 80
 
 api:
-  baseUrl: "https://api-shortlink-dev.giamha.online"
-  guestBaseUrl: "https://app-shortlink-dev.giamha.online"
+  baseUrl: "https://api-shortlink-dev.devivu.fun"
+  guestBaseUrl: "https://app-shortlink-dev.devivu.fun"
 
 database:
   connectionStringSecret:
@@ -48,7 +48,7 @@ publicOrigin: ""
 ingress:
   enabled: false
   className: nginx
-  host: app-shortlink-dev.giamha.online
+  host: app-shortlink-dev.devivu.fun
 resources:
   requests:
     cpu: 10m

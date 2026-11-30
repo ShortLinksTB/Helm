@@ -14,7 +14,7 @@ service:
 ingress:
   enabled: true
   className: nginx
-  host: api-shortlink-dev.giamha.online
+  host: api-shortlink-dev.devivu.fun
 
 env:
   geoIpFixtureEnabled: false
@@ -32,7 +32,7 @@ env:
   rabbitMqPasswordKey: rabbitmq-password
   keycloakAuthority: http://keycloak.shortlink-infra-dev.svc.cluster.local:8080/realms/shortlink
   keycloakAudience: admin
-  minioEndpoint: minio-s3-shortlink-dev.giamha.online:9000
+  minioEndpoint: minio-s3-shortlink-dev.devivu.fun:9000
   minioBucket: shortlink-ads
   minioUseSsl: true
   minioCredentialsSecretName: shortlink-infra-credentials
@@ -42,8 +42,8 @@ env:
   redisPasswordSecretName: shortlink-infra-credentials
   redisPasswordSecretKey: redis-password
   corsOrigins:
-    - https://app-shortlink-dev.giamha.online
-    - https://admin-shortlink-dev.giamha.online
+    - https://app-shortlink-dev.devivu.fun
+    - https://admin-shortlink-dev.devivu.fun
   rabbitMqHost: rabbitmq.shortlink-infra-dev.svc.cluster.local
   rabbitMqPort: 5672
   rabbitMqVirtualHost: /

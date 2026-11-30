@@ -13,7 +13,7 @@ static:
 ingress:
   enabled: true
   className: nginx
-  host: admin-photoblog-dev.giamha.online
+  host: admin-photoblog-dev.devivu.fun
   path: /
   pathType: Prefix
 

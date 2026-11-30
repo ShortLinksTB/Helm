@@ -11,14 +11,14 @@ imagePullSecrets:
 ingress:
   enabled: true
   className: nginx
-  host: compareshop-dev.giamha.online
+  host: compareshop-dev.devivu.fun
   additionalHosts:
     - compare-shop-ui.dev.multica.ai
   path: /
   pathType: Prefix
 
 runtimeConfig:
-  apiBaseUrl: https://api-compareshop-dev.giamha.online/api/v1
-  authApiUrl: https://auth-compareshop-dev.giamha.online
+  apiBaseUrl: https://api-compareshop-dev.devivu.fun/api/v1
+  authApiUrl: https://auth-compareshop-dev.devivu.fun
   turnstileEnabled: false
   turnstileSiteKey: ""

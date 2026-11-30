@@ -41,7 +41,7 @@ migration:
 
 env:
   aspnetEnvironment: Production
-  keycloakAuthority: https://keycloak-shortlink-dev.giamha.online/realms/shortlink
+  keycloakAuthority: https://keycloak-shortlink-dev.devivu.fun/realms/shortlink
   keycloakAudience: compareshop-admin-ui
   authApiAuthority: ""
   authApiIssuer: ""

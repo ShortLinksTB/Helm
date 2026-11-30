@@ -14,12 +14,12 @@ static:
 ingress:
   enabled: true
   className: nginx
-  host: photoblog-dev.giamha.online
+  host: photoblog-dev.devivu.fun
 
 otel:
   endpoint: "http://tempo.shortlink-infra-dev.svc.cluster.local:4317"
 api:
-  baseUrl: "https://api-photoblog-dev.giamha.online"
-  guestBaseUrl: "https://photoblog-dev.giamha.online"
+  baseUrl: "https://api-photoblog-dev.devivu.fun"
+  guestBaseUrl: "https://photoblog-dev.devivu.fun"
 
 
