@@ -22,12 +22,16 @@ database:
   applyMigrations: false
 
 env:
+  accessTradeSecretSync:
+    enabled: true
   aspnetEnvironment: Production
   keycloakAuthority: https://keycloak-shortlink-dev.devivu.fun/realms/shortlink
   keycloakAudience: compareshop-admin-ui
   authApiAuthority: https://auth-compareshop-dev.devivu.fun
   authApiIssuer: https://auth-compareshop-dev.devivu.fun
   authApiAudience: compareshop-api
+  accessTradeCredentialsSecretName: compareshop-api-runtime
+  accessTradeAccessKeySecretKey: affiliate-accesstrade-access-key
   minioPublicEndpoint: minio-s3-shortlink-dev.devivu.fun
   minioPublicUseSsl: true
   bootstrapSuperAdminSubjects:

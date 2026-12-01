@@ -49,6 +49,14 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.database.secretName | quote }}
                   key: {{ .Values.database.secretKey | quote }}
+            {{- with .Values.env.accessTradeCredentialsSecretName }}
+            - name: AffiliateNetworks__Credentials__accesstrade
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.env.accessTradeAccessKeySecretKey | quote }}
+                  optional: true
+            {{- end }}
             - name: Database__ApplyMigrations
               value: {{ .Values.database.applyMigrations | quote }}
             - name: Keycloak__Authority
