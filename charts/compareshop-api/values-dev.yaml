@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/shortlinkstb/compareshop-api
-  tag: 0ec4e7c54586bd6a8397e905b08767653ce4cd49
+  tag: d1eca2c32b4874cd203a080b5a7b911513092729
   pullPolicy: IfNotPresent
 
 service:
@@ -56,4 +56,4 @@ workers:
     - name: Logging__LogLevel__CompareShopAPI.Workers.Ingestion.BhxPlaywrightCatalogReader
       value: Debug
   image:
-    tag: 0ec4e7c54586bd6a8397e905b08767653ce4cd49
+    tag: d1eca2c32b4874cd203a080b5a7b911513092729
