@@ -55,6 +55,7 @@ spec:
                 secretKeyRef:
                   name: {{ . | quote }}
                   key: {{ $.Values.env.accessTradeAccessKeySecretKey | quote }}
+                  optional: true
             {{- end }}
             - name: Database__ApplyMigrations
               value: {{ .Values.database.applyMigrations | quote }}
