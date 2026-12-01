@@ -40,12 +40,18 @@ migration:
       memory: 1Gi
 
 env:
+  accessTradeSecretSync:
+    enabled: false
+    serviceAccountName: github-runner-rabbitmq
+    serviceAccountNamespace: shortlink-infra-dev
   aspnetEnvironment: Production
   keycloakAuthority: https://keycloak-shortlink-dev.devivu.fun/realms/shortlink
   keycloakAudience: compareshop-admin-ui
   authApiAuthority: ""
   authApiIssuer: ""
   authApiAudience: ""
+  accessTradeCredentialsSecretName: ""
+  accessTradeAccessKeySecretKey: affiliate-accesstrade-access-key
   minioEndpoint: http://minio.shortlink-infra-dev.svc.cluster.local:9000
   minioBucket: compareshop-files
   minioUseSsl: false
