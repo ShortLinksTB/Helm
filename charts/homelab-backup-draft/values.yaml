@@ -1,0 +1,56 @@
+# DRAFT ONLY — no secret material. Do not enable before owner confirms plan.
+enabled: false
+schedule: "17 2 * * *"
+successfulJobsHistoryLimit: 2
+failedJobsHistoryLimit: 3
+startingDeadlineSeconds: 3600
+backoffLimit: 1
+activeDeadlineSeconds: 21600
+
+image:
+  repository: ghcr.io/shortlinkstb/homelab-backup
+  tag: "REPLACE_WITH_REVIEWED_IMMUTABLE_TAG"
+  pullPolicy: IfNotPresent
+
+storage:
+  hostPath: /mnt/backup
+  mountPath: /backup
+  subPath: homelab
+  expectedFilesystemUUID: REPLACE_WITH_OWNER_CONFIRMED_UUID
+  markerFile: .homelab-backup-volume-uuid
+  nodeSelector:
+    kubernetes.io/hostname: REPLACE_WITH_CONFIRMED_HOMELAB_NODE
+
+encryption:
+  ageRecipient: ""
+
+# Names/keys must be confirmed from manifests/metadata; values must never be copied here.
+sources:
+  sql:
+    enabled: false
+    secretName: REPLACE_WITH_CONFIRMED_SQL_SECRET
+    secretKey: REPLACE_WITH_CONFIRMED_SQL_PASSWORD_KEY
+    databases: []
+  minio:
+    enabled: false
+    secretName: REPLACE_WITH_CONFIRMED_MINIO_SECRET
+    accessKeyKey: REPLACE_WITH_CONFIRMED_ACCESS_KEY
+    secretKeyKey: REPLACE_WITH_CONFIRMED_SECRET_KEY
+    buckets: []
+  kubernetes:
+    enabled: false
+  pulumi:
+    enabled: false
+
+retentionDays: 30
+monitoring:
+  enabled: false
+  alertAfterHours: 26
+  minimumFreeBytes: 0
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
