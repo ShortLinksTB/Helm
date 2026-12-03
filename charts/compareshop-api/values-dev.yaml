@@ -32,6 +32,8 @@ env:
   authApiAudience: compareshop-api
   accessTradeCredentialsSecretName: compareshop-api-runtime
   accessTradeAccessKeySecretKey: affiliate-accesstrade-access-key
+  affiliateIpHashKeySecretName: compareshop-api-runtime
+  affiliateIpHashKeySecretKey: affiliate-ip-hash-key
   minioPublicEndpoint: minio-s3-shortlink-dev.devivu.fun
   minioPublicUseSsl: true
   bootstrapSuperAdminSubjects:

@@ -52,6 +52,10 @@ env:
   authApiAudience: ""
   accessTradeCredentialsSecretName: ""
   accessTradeAccessKeySecretKey: affiliate-accesstrade-access-key
+  # HMAC key used to hash client IPs for complaint abuse protection and affiliate click digests.
+  # Leave the secret name empty to omit the variable (the API then returns 503 for POST /api/v1/public/complaints).
+  affiliateIpHashKeySecretName: ""
+  affiliateIpHashKeySecretKey: affiliate-ip-hash-key
   minioEndpoint: http://minio.shortlink-infra-dev.svc.cluster.local:9000
   minioBucket: compareshop-files
   minioUseSsl: false

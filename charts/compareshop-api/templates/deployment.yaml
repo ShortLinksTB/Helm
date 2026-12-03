@@ -57,6 +57,13 @@ spec:
                   key: {{ $.Values.env.accessTradeAccessKeySecretKey | quote }}
                   optional: true
             {{- end }}
+            {{- with .Values.env.affiliateIpHashKeySecretName }}
+            - name: AffiliateTracking__IpHashKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.env.affiliateIpHashKeySecretKey | quote }}
+            {{- end }}
             - name: Database__ApplyMigrations
               value: {{ .Values.database.applyMigrations | quote }}
             - name: Keycloak__Authority
