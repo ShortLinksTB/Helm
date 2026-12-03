@@ -47,6 +47,15 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.workers.database.secretName | quote }}
                   key: {{ .Values.workers.database.secretKey | quote }}
+            {{- with .Values.env.accessTradeCredentialsSecretName }}
+            # Affiliate report sync runs in the workers process; same key name as AffiliatePlatforms.CredentialKey.
+            - name: AffiliateNetworks__AccessTrade__AccessKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.env.accessTradeAccessKeySecretKey | quote }}
+                  optional: true
+            {{- end }}
             - name: PLAYWRIGHT_BROWSERS_PATH
               value: /ms-playwright
             - name: RabbitMQ__Host
