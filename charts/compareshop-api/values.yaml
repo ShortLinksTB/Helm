@@ -40,6 +40,8 @@ migration:
       memory: 1Gi
 
 env:
+  # Role names in AdminRoles that get read-only access to every admin endpoint (GET/HEAD/OPTIONS) - GOOD-121.
+  adminReadOnlyRoles: []
   accessTradeSecretSync:
     enabled: false
     serviceAccountName: github-runner-rabbitmq
