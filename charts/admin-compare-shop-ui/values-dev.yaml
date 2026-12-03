@@ -1,5 +1,5 @@
 image:
-  tag: "f12d45e2a60684254a9d8f7ff957b15629650331"
+  tag: "9cfdb75cd5a3d332a255c53a0202e28dc234d0bd"
 
 runtimeConfig:
   apiBaseUrl: https://api-compareshop-dev.devivu.fun
