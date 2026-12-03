@@ -56,6 +56,13 @@ spec:
                   name: {{ . | quote }}
                   key: {{ $.Values.env.accessTradeAccessKeySecretKey | quote }}
                   optional: true
+            # CredentialKey stored in AffiliatePlatforms is AffiliateNetworks:AccessTrade:AccessKey
+            - name: AffiliateNetworks__AccessTrade__AccessKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.env.accessTradeAccessKeySecretKey | quote }}
+                  optional: true
             {{- end }}
             {{- with .Values.env.affiliateIpHashKeySecretName }}
             - name: AffiliateTracking__IpHashKey
