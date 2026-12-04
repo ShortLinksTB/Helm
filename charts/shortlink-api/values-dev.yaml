@@ -9,6 +9,7 @@ ingress:
   host: api-shortlink-dev.devivu.fun
 
 env:
+  databaseApplyMigrations: false
   aspnetEnvironment: Development
   keycloakRequireHttpsMetadata: true
   keycloakAuthority: https://keycloak-shortlink-dev.devivu.fun/realms/shortlink
