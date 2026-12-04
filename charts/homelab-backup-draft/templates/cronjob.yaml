@@ -54,6 +54,7 @@ spec:
               volumeMounts:
                 - name: backup-disk
                   mountPath: /backup
+                  subPath: {{ .Values.storage.subPath | quote }}
                   readOnly: true
           containers:
             - name: backup
