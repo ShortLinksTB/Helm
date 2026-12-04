@@ -35,7 +35,7 @@ spec:
             - name: Keycloak__RequireHttpsMetadata
               value: {{ .Values.env.keycloakRequireHttpsMetadata | quote }}
             - name: Database__ApplyMigrations
-              value: "true"
+              value: {{ .Values.env.databaseApplyMigrations | default false | quote }}
             - name: GeoIp__Fixture__Enabled
               value: {{ .Values.env.geoIpFixtureEnabled | default false | quote }}
             - name: GeoIp__Fixture__SuccessIp
