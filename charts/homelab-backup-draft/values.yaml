@@ -48,7 +48,6 @@ sources:
       - photoblog-media
       - pulumi-state
       - shortlink-ads
-      - tempo-traces
   kubernetes:
     enabled: false
   pulumi:
