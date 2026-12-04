@@ -16,13 +16,14 @@ storage:
   hostPath: /mnt/backup
   mountPath: /backup
   subPath: homelab
-  expectedFilesystemUUID: REPLACE_WITH_OWNER_CONFIRMED_UUID
+  expectedFilesystemUUID: 89b60003-e2e9-44f1-9015-0492051e73a7
   markerFile: .homelab-backup-volume-uuid
   nodeSelector:
     kubernetes.io/hostname: REPLACE_WITH_CONFIRMED_HOMELAB_NODE
 
 encryption:
-  ageRecipient: ""
+  # Public recipient only; the private key remains offline with the owner.
+  ageRecipient: age1pgpzjzu7dl5g2yzeqzad4vxdm6a980swughwwuewse6x37544esqmyke3y
 
 # Names/keys must be confirmed from manifests/metadata; values must never be copied here.
 sources:
