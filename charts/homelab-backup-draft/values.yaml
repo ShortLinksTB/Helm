@@ -25,19 +25,30 @@ encryption:
   # Public recipient only; the private key remains offline with the owner.
   ageRecipient: age1pgpzjzu7dl5g2yzeqzad4vxdm6a980swughwwuewse6x37544esqmyke3y
 
-# Names/keys must be confirmed from manifests/metadata; values must never be copied here.
+# Source allowlists are owner-confirmed names only. Never place credential values here.
 sources:
   sql:
     enabled: false
     secretName: REPLACE_WITH_CONFIRMED_SQL_SECRET
     secretKey: REPLACE_WITH_CONFIRMED_SQL_PASSWORD_KEY
-    databases: []
+    databases:
+      - keycloak
+      - ShortLink
+      - PhotoBlog
+      - EmailAPI
+      - CompareShop
+      - CompareShopAuth
   minio:
     enabled: false
     secretName: REPLACE_WITH_CONFIRMED_MINIO_SECRET
     accessKeyKey: REPLACE_WITH_CONFIRMED_ACCESS_KEY
     secretKeyKey: REPLACE_WITH_CONFIRMED_SECRET_KEY
-    buckets: []
+    buckets:
+      - compareshop-files
+      - photoblog-media
+      - pulumi-state
+      - shortlink-ads
+      - tempo-traces
   kubernetes:
     enabled: false
   pulumi:
