@@ -53,6 +53,8 @@ env:
   minioAccessKeySecretKey: access-key
   minioSecretKeySecretKey: secret-key
   bootstrapSuperAdminSubjects: []
+  adminReadOnlyRoles:
+    - Viewer
   corsOrigins:
     - https://sogia.shop
     - https://admin.sogia.shop
