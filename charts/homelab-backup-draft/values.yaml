@@ -13,13 +13,12 @@ image:
   pullPolicy: IfNotPresent
 
 storage:
-  hostPath: /mnt/backup
+  hostPath: /mnt/backup/homelab
   mountPath: /backup
-  subPath: homelab
   expectedFilesystemUUID: 89b60003-e2e9-44f1-9015-0492051e73a7
   markerFile: .homelab-backup-volume-uuid
   nodeSelector:
-    kubernetes.io/hostname: REPLACE_WITH_CONFIRMED_HOMELAB_NODE
+    kubernetes.io/hostname: thaibao-homelab
 
 encryption:
   # Public recipient only; the private key remains offline with the owner.
@@ -42,10 +41,10 @@ sources:
       - CompareShop
       - CompareShopAuth
   minio:
-    enabled: false
-    secretName: REPLACE_WITH_CONFIRMED_MINIO_SECRET
-    accessKeyKey: REPLACE_WITH_CONFIRMED_ACCESS_KEY
-    secretKeyKey: REPLACE_WITH_CONFIRMED_SECRET_KEY
+    enabled: true
+    secretName: homelab-backup-minio
+    accessKeyKey: access-key
+    secretKeyKey: secret-key
     buckets:
       - compareshop-files
       - photoblog-media
