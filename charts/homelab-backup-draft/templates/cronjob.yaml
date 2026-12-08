@@ -84,6 +84,8 @@ spec:
                   value: {{ required "sources.sql.encryptionCertificate must be set when SQL backup is enabled" .Values.sources.sql.encryptionCertificate | quote }}
                 - name: SQL_BACKUP_ENCRYPTION_ALGORITHM
                   value: "AES_256"
+                - name: SQL_BACKUP_ENCRYPTION_OPTIONS
+                  value: "COMPRESSION, CHECKSUM, ENCRYPTION (ALGORITHM = AES_256, SERVER CERTIFICATE = [HomelabBackupCert])"
                 - name: SQL_BACKUP_PASSWORD
                   valueFrom:
                     secretKeyRef:
