@@ -86,6 +86,20 @@ spec:
                       name: {{ required "sources.sql.secretName must be set when SQL backup is enabled" .Values.sources.sql.secretName | quote }}
                       key: {{ required "sources.sql.secretKey must be set when SQL backup is enabled" .Values.sources.sql.secretKey | quote }}
                 {{- end }}
+                {{- if .Values.sources.minio.enabled }}
+                - name: MINIO_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.sources.minio.secretName | quote }}
+                      key: {{ required "sources.minio.accessKeyKey must be set when MinIO backup is enabled" .Values.sources.minio.accessKeyKey | quote }}
+                - name: MINIO_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.sources.minio.secretName | quote }}
+                      key: {{ required "sources.minio.secretKeyKey must be set when MinIO backup is enabled" .Values.sources.minio.secretKeyKey | quote }}
+                - name: MINIO_BUCKETS
+                  value: {{ join "," .Values.sources.minio.buckets | quote }}
+                {{- end }}
               resources:
                 {{- toYaml .Values.resources | nindent 16 }}
               volumeMounts:
