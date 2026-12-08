@@ -28,9 +28,10 @@ encryption:
 # Source allowlists are owner-confirmed names only. Never place credential values here.
 sources:
   sql:
-    enabled: false
-    secretName: REPLACE_WITH_CONFIRMED_SQL_SECRET
-    secretKey: REPLACE_WITH_CONFIRMED_SQL_PASSWORD_KEY
+    enabled: true
+    login: homelab_backup
+    secretName: homelab-backup-sql
+    secretKey: password
     databases:
       - keycloak
       - ShortLink

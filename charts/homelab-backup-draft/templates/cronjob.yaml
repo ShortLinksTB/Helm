@@ -68,6 +68,15 @@ spec:
                   value: {{ required "encryption.ageRecipient must be set before enabling" .Values.encryption.ageRecipient | quote }}
                 - name: RETENTION_DAYS
                   value: {{ .Values.retentionDays | quote }}
+                {{- if .Values.sources.sql.enabled }}
+                - name: SQL_BACKUP_LOGIN
+                  value: {{ required "sources.sql.login must be set when SQL backup is enabled" .Values.sources.sql.login | quote }}
+                - name: SQL_BACKUP_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.sql.secretName must be set when SQL backup is enabled" .Values.sources.sql.secretName | quote }}
+                      key: {{ required "sources.sql.secretKey must be set when SQL backup is enabled" .Values.sources.sql.secretKey | quote }}
+                {{- end }}
               resources:
                 {{- toYaml .Values.resources | nindent 16 }}
               volumeMounts:
