@@ -67,10 +67,6 @@ spec:
                   value: {{ required "encryption.ageRecipient must be set before enabling" .Values.encryption.ageRecipient | quote }}
                 - name: SQL_SERVER_BACKUP_DIRECTORY
                   value: {{ .Values.sources.sql.serverBackupDirectory | quote }}
-                - name: SQL_BACKUP_ENCRYPTION_CERT
-                  value: {{ .Values.sources.sql.encryptionCertificate | quote }}
-                - name: SQL_BACKUP_ENCRYPTION_ALGORITHM
-                  value: AES_256
                 - name: RETENTION_DAYS
                   value: {{ .Values.retentionDays | quote }}
                 {{- if .Values.monitoring.enabled }}
@@ -80,6 +76,14 @@ spec:
                 {{- if .Values.sources.sql.enabled }}
                 - name: SQL_BACKUP_LOGIN
                   value: {{ required "sources.sql.login must be set when SQL backup is enabled" .Values.sources.sql.login | quote }}
+                - name: SQL_BACKUP_DATABASES
+                  value: {{ join "," .Values.sources.sql.databases | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_REQUIRED
+                  value: "true"
+                - name: SQL_BACKUP_ENCRYPTION_CERT
+                  value: {{ required "sources.sql.encryptionCertificate must be set when SQL backup is enabled" .Values.sources.sql.encryptionCertificate | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_ALGORITHM
+                  value: "AES_256"
                 - name: SQL_BACKUP_PASSWORD
                   valueFrom:
                     secretKeyRef:
