@@ -68,6 +68,10 @@ spec:
                   value: {{ required "encryption.ageRecipient must be set before enabling" .Values.encryption.ageRecipient | quote }}
                 - name: SQL_SERVER_BACKUP_DIRECTORY
                   value: {{ .Values.sources.sql.serverBackupDirectory | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_CERT
+                  value: {{ .Values.sources.sql.encryptionCertificate | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_ALGORITHM
+                  value: AES_256
                 - name: RETENTION_DAYS
                   value: {{ .Values.retentionDays | quote }}
                 {{- if .Values.monitoring.enabled }}

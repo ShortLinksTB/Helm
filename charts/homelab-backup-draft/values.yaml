@@ -33,6 +33,7 @@ sources:
     secretName: homelab-backup-sql
     secretKey: password
     serverBackupDirectory: /var/opt/mssql/backup
+    encryptionCertificate: HomelabBackupCert
     databases:
       - keycloak
       - ShortLink
