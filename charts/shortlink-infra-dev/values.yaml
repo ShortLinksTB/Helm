@@ -14,6 +14,10 @@ dbgate:
 mssql:
   image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04
   storage: 10Gi
+  backupDirectory:
+    enabled: false
+    hostPath: /mnt/backup/homelab
+    mountPath: /var/opt/mssql/backup
   resources:
     requests:
       cpu: "1"
@@ -58,6 +62,21 @@ prometheus:
     limits:
       cpu: 500m
       memory: 512Mi
+
+backupMonitoring:
+  # Opt-in until the backup job is deployable and its metrics are validated.
+  enabled: false
+  pushgatewayImage: prom/pushgateway:v1.11.1
+  storage: 1Gi
+  alertAfterHours: 26
+  alertAfterHours: 26
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
 
 minio:
   image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z

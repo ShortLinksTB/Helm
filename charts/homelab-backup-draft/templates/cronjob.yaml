@@ -66,8 +66,14 @@ spec:
                   value: /backup
                 - name: AGE_RECIPIENT
                   value: {{ required "encryption.ageRecipient must be set before enabling" .Values.encryption.ageRecipient | quote }}
+                - name: SQL_SERVER_BACKUP_DIRECTORY
+                  value: {{ .Values.sources.sql.serverBackupDirectory | quote }}
                 - name: RETENTION_DAYS
                   value: {{ .Values.retentionDays | quote }}
+                {{- if .Values.monitoring.enabled }}
+                - name: PUSHGATEWAY_URL
+                  value: {{ .Values.monitoring.pushgatewayUrl | quote }}
+                {{- end }}
                 {{- if .Values.sources.sql.enabled }}
                 - name: SQL_BACKUP_LOGIN
                   value: {{ required "sources.sql.login must be set when SQL backup is enabled" .Values.sources.sql.login | quote }}

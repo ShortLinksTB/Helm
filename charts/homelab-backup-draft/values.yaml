@@ -32,6 +32,7 @@ sources:
     login: homelab_backup
     secretName: homelab-backup-sql
     secretKey: password
+    serverBackupDirectory: /var/opt/mssql/backup
     databases:
       - keycloak
       - ShortLink
@@ -58,6 +59,7 @@ retentionDays: 30
 monitoring:
   enabled: false
   alertAfterHours: 26
+  pushgatewayUrl: http://pushgateway:9091
   minimumFreeBytes: 0
 resources:
   requests:

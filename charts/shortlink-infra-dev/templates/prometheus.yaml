@@ -13,6 +13,75 @@ spec:
     - name: http
       port: 9090
       targetPort: http
+{{- if .Values.backupMonitoring.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pushgateway
+  labels:
+    {{- include "shortlink-infra-dev.labels" . | nindent 4 }}
+    app.kubernetes.io/name: pushgateway
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: pushgateway
+  ports:
+    - name: http
+      port: 9091
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pushgateway
+  labels:
+    {{- include "shortlink-infra-dev.labels" . | nindent 4 }}
+    app.kubernetes.io/name: pushgateway
+spec:
+  serviceName: pushgateway
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pushgateway
+  template:
+    metadata:
+      labels:
+        {{- include "shortlink-infra-dev.labels" . | nindent 8 }}
+        app.kubernetes.io/name: pushgateway
+    spec:
+      containers:
+        - name: pushgateway
+          image: {{ .Values.backupMonitoring.pushgatewayImage | quote }}
+          args:
+            - --web.listen-address=:9091
+            - --persistence.file=/pushgateway/metrics
+            - --persistence.interval=1m
+          ports:
+            - name: http
+              containerPort: 9091
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          resources:
+            {{- toYaml .Values.backupMonitoring.resources | nindent 12 }}
+          volumeMounts:
+            - name: persistence
+              mountPath: /pushgateway
+  volumeClaimTemplates:
+    - metadata:
+        name: persistence
+        annotations:
+          helm.sh/resource-policy: keep
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.backupMonitoring.storage }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -26,6 +95,10 @@ data:
     global:
       scrape_interval: 15s
       evaluation_interval: 15s
+    {{- if .Values.backupMonitoring.enabled }}
+    rule_files:
+      - /etc/prometheus/backup-rules.yml
+    {{- end }}
     scrape_configs:
       - job_name: prometheus
         static_configs:
@@ -37,6 +110,16 @@ data:
         metrics_path: /metrics
         static_configs:
           - targets: ["rabbitmq:15692"]
+      {{- if .Values.backupMonitoring.enabled }}
+      - job_name: homelab-backup
+        honor_labels: true
+        static_configs:
+          - targets: ["pushgateway:9091"]
+      {{- end }}
+  {{- if .Values.backupMonitoring.enabled }}
+  backup-rules.yml: |
+    {{- tpl (.Files.Get "files/backup-rules.yml") . | nindent 4 }}
+  {{- end }}
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -56,6 +139,8 @@ spec:
       app.kubernetes.io/name: prometheus
   template:
     metadata:
+      annotations:
+        checksum/config: {{ printf "%s|%t|%s" (.Files.Get "files/backup-rules.yml") .Values.backupMonitoring.enabled (toYaml .Values.prometheus) | sha256sum }}
       labels:
         {{- include "shortlink-infra-dev.labels" . | nindent 8 }}
         app.kubernetes.io/name: prometheus
@@ -67,6 +152,7 @@ spec:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
             - --storage.tsdb.retention.time=7d
+            - --web.enable-lifecycle
           ports:
             - name: http
               containerPort: 9090
