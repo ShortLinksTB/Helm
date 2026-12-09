@@ -52,7 +52,8 @@ env:
   minioAppPolicyName: compareshop-files-app
   minioAccessKeySecretKey: access-key
   minioSecretKeySecretKey: secret-key
-  bootstrapSuperAdminSubjects: []
+  bootstrapSuperAdminSubjects:
+    - b17a7148-29c5-4cdd-8903-b26fd245e742
   adminReadOnlyRoles:
     - Viewer
   corsOrigins:
