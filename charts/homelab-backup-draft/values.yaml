@@ -16,6 +16,7 @@ storage:
   hostPath: /mnt/backup/homelab
   mountPath: /backup
   expectedFilesystemUUID: 89b60003-e2e9-44f1-9015-0492051e73a7
+  expectedBlockDeviceHostPath: /dev/disk/by-uuid/89b60003-e2e9-44f1-9015-0492051e73a7
   markerFile: .homelab-backup-volume-uuid
   nodeSelector:
     kubernetes.io/hostname: thaibao-homelab
