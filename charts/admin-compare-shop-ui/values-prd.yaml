@@ -9,7 +9,7 @@ imagePullSecrets:
 runtimeConfig:
   apiBaseUrl: https://api.sogia.shop
   keycloakUrl: https://keycloak.surl.blog
-  keycloakRealm: compareshop
+  keycloakRealm: shortlink
   keycloakClientId: compareshop-admin-ui
 
 ingress:

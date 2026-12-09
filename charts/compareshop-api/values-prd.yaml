@@ -34,7 +34,7 @@ migration:
 env:
   aspnetEnvironment: Production
   # Enables Keycloak client-role authentication for the production admin UI.
-  keycloakAuthority: https://keycloak.surl.blog/realms/compareshop
+  keycloakAuthority: https://keycloak.surl.blog/realms/shortlink
   keycloakAudience: compareshop-admin-ui
   authApiAuthority: https://auth.sogia.shop
   authApiIssuer: https://auth.sogia.shop
