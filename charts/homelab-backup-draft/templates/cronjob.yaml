@@ -59,10 +59,14 @@ spec:
             - name: backup
               image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
-              command: ["/usr/local/bin/homelab-backup"]
+              command: ["python", "/opt/homelab-backup/homelab_backup.py"]
               env:
                 - name: BACKUP_PATH
                   value: /backup
+                - name: EXPECTED_FILESYSTEM_UUID
+                  value: {{ required "storage.expectedFilesystemUUID must be set before enabling" .Values.storage.expectedFilesystemUUID | quote }}
+                - name: BACKUP_MARKER_FILE
+                  value: {{ required "storage.markerFile must be set before enabling" .Values.storage.markerFile | quote }}
                 - name: AGE_RECIPIENT
                   value: {{ required "encryption.ageRecipient must be set before enabling" .Values.encryption.ageRecipient | quote }}
                 - name: SQL_SERVER_BACKUP_DIRECTORY
@@ -76,6 +80,8 @@ spec:
                 {{- if .Values.sources.sql.enabled }}
                 - name: SQL_BACKUP_LOGIN
                   value: {{ required "sources.sql.login must be set when SQL backup is enabled" .Values.sources.sql.login | quote }}
+                - name: SQL_SERVER
+                  value: {{ required "sources.sql.server must be set when SQL backup is enabled" .Values.sources.sql.server | quote }}
                 - name: SQL_BACKUP_DATABASES
                   value: {{ join "," .Values.sources.sql.databases | quote }}
                 - name: SQL_BACKUP_ENCRYPTION_REQUIRED
@@ -98,6 +104,8 @@ spec:
                     secretKeyRef:
                       name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.sources.minio.secretName | quote }}
                       key: {{ required "sources.minio.accessKeyKey must be set when MinIO backup is enabled" .Values.sources.minio.accessKeyKey | quote }}
+                - name: MINIO_ENDPOINT
+                  value: {{ required "sources.minio.endpoint must be set when MinIO backup is enabled" .Values.sources.minio.endpoint | quote }}
                 - name: MINIO_SECRET_KEY
                   valueFrom:
                     secretKeyRef:
