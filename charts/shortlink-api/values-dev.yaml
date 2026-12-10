@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/shortlinkstb/shortlink-api
-  tag: 84ba123c6d71d4f7e86e60d7342cc99f50991c7d
+  tag: e10236ae60c8b8fe9af1ba0c5417c105c220f634
   pullPolicy: IfNotPresent
 
 ingress:
