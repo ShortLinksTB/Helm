@@ -1,0 +1,218 @@
+{{- if .Values.homelabBackup.enabled }}
+{{- if not .Values.homelabBackup.sources.sql.enabled }}
+{{- fail "homelabBackup.sources.sql.enabled must be true when the adapter is enabled" }}
+{{- end }}
+{{- if not .Values.homelabBackup.sources.minio.enabled }}
+{{- fail "homelabBackup.sources.minio.enabled must be true when the adapter is enabled" }}
+{{- end }}
+{{- if not .Values.backupMonitoring.enabled }}
+{{- fail "backupMonitoring.enabled must be true when the adapter is enabled" }}
+{{- end }}
+{{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .Values.homelabBackup.image.digest) }}
+{{- fail "homelabBackup.image.digest must be an immutable sha256 digest" }}
+{{- end }}
+{{- if not (hasSuffix .Values.homelabBackup.storage.expectedFilesystemUUID .Values.homelabBackup.storage.expectedBlockDeviceHostPath) }}
+{{- fail "storage.expectedBlockDeviceHostPath must end with storage.expectedFilesystemUUID" }}
+{{- end }}
+{{- if and .Values.homelabBackup.sources.kubernetes.enabled (not .Values.homelabBackup.sources.kubernetes.secretRefs) }}
+{{- fail "sources.kubernetes.secretRefs must be set when Kubernetes Secret backup is enabled" }}
+{{- end }}
+{{- if ne (len .Values.homelabBackup.sources.kubernetes.secretRefs) (len (uniq .Values.homelabBackup.sources.kubernetes.secretRefs)) }}
+{{- fail "sources.kubernetes.secretRefs must not contain duplicates" }}
+{{- end }}
+{{- range $ref := .Values.homelabBackup.sources.kubernetes.secretRefs }}
+{{- $parts := splitList "/" $ref }}
+{{- if or (ne (len $parts) 2) (not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" (index $parts 0))) (not (regexMatch "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$" (index $parts 1))) }}
+{{- fail "each sources.kubernetes.secretRefs entry must be a valid namespace/name pair" }}
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: homelab-backup
+automountServiceAccountToken: {{ .Values.homelabBackup.sources.kubernetes.enabled }}
+{{- if .Values.homelabBackup.sources.kubernetes.enabled }}
+{{- range $ref := .Values.homelabBackup.sources.kubernetes.secretRefs }}
+{{- $parts := splitList "/" $ref }}
+{{- $namespace := index $parts 0 }}
+{{- $secretName := index $parts 1 }}
+{{- $policyName := printf "homelab-backup-secret-%s" (sha256sum $ref | trunc 12) }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $policyName }}
+  namespace: {{ $namespace | quote }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: [{{ $secretName | quote }}]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $policyName }}
+  namespace: {{ $namespace | quote }}
+subjects:
+  - kind: ServiceAccount
+    name: homelab-backup
+    namespace: {{ $.Release.Namespace | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $policyName }}
+{{- end }}
+{{- end }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: homelab-backup
+  labels:
+    app.kubernetes.io/name: homelab-backup
+    app.kubernetes.io/managed-by: Helm
+spec:
+  schedule: {{ .Values.homelabBackup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ .Values.homelabBackup.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ .Values.homelabBackup.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.homelabBackup.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.homelabBackup.backoffLimit }}
+      activeDeadlineSeconds: {{ .Values.homelabBackup.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: homelab-backup
+        spec:
+          restartPolicy: Never
+          serviceAccountName: homelab-backup
+          nodeSelector:
+            {{- toYaml .Values.homelabBackup.storage.nodeSelector | nindent 12 }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: verify-backup-volume
+              image: "{{ .Values.homelabBackup.image.repository }}@{{ .Values.homelabBackup.image.digest }}"
+              imagePullPolicy: {{ .Values.homelabBackup.image.pullPolicy }}
+              command: ["python", "-c", "from homelab_backup import validate_mount; validate_mount()"]
+              env:
+                - name: BACKUP_PATH
+                  value: /backup
+                - name: EXPECTED_FILESYSTEM_UUID
+                  value: {{ required "storage.expectedFilesystemUUID must be set before enabling" .Values.homelabBackup.storage.expectedFilesystemUUID | quote }}
+                - name: EXPECTED_BLOCK_DEVICE_PATH
+                  value: /backup-device
+                - name: BACKUP_MARKER_FILE
+                  value: {{ required "storage.markerFile must be set before enabling" .Values.homelabBackup.storage.markerFile | quote }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: backup-disk
+                  mountPath: /backup
+                  readOnly: true
+                - name: backup-device
+                  mountPath: /backup-device
+                  readOnly: true
+          containers:
+            - name: backup
+              image: "{{ .Values.homelabBackup.image.repository }}@{{ .Values.homelabBackup.image.digest }}"
+              imagePullPolicy: {{ .Values.homelabBackup.image.pullPolicy }}
+              command: ["python", "/opt/homelab-backup/homelab_backup.py"]
+              env:
+                - name: BACKUP_PATH
+                  value: /backup
+                - name: EXPECTED_FILESYSTEM_UUID
+                  value: {{ required "storage.expectedFilesystemUUID must be set before enabling" .Values.homelabBackup.storage.expectedFilesystemUUID | quote }}
+                - name: EXPECTED_BLOCK_DEVICE_PATH
+                  value: /backup-device
+                - name: BACKUP_MARKER_FILE
+                  value: {{ required "storage.markerFile must be set before enabling" .Values.homelabBackup.storage.markerFile | quote }}
+                - name: AGE_RECIPIENT
+                  value: {{ required "encryption.ageRecipient must be set before enabling" .Values.homelabBackup.encryption.ageRecipient | quote }}
+                - name: SQL_SERVER_BACKUP_DIRECTORY
+                  value: {{ .Values.homelabBackup.sources.sql.serverBackupDirectory | quote }}
+                - name: RETENTION_DAYS
+                  value: {{ .Values.homelabBackup.retentionDays | quote }}
+                {{- if $.Values.backupMonitoring.enabled }}
+                - name: PUSHGATEWAY_URL
+                  value: "http://pushgateway:9091"
+                {{- end }}
+                {{- if .Values.homelabBackup.sources.sql.enabled }}
+                - name: SQL_BACKUP_LOGIN
+                  value: {{ required "sources.sql.login must be set when SQL backup is enabled" .Values.homelabBackup.sources.sql.login | quote }}
+                - name: SQL_SERVER
+                  value: {{ required "sources.sql.server must be set when SQL backup is enabled" .Values.homelabBackup.sources.sql.server | quote }}
+                - name: SQL_BACKUP_DATABASES
+                  value: {{ join "," .Values.homelabBackup.sources.sql.databases | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_REQUIRED
+                  value: "true"
+                - name: SQL_BACKUP_ENCRYPTION_CERT
+                  value: {{ required "sources.sql.encryptionCertificate must be set when SQL backup is enabled" .Values.homelabBackup.sources.sql.encryptionCertificate | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_ALGORITHM
+                  value: "AES_256"
+                - name: SQL_BACKUP_ENCRYPTION_OPTIONS
+                  value: "COMPRESSION, CHECKSUM, ENCRYPTION (ALGORITHM = AES_256, SERVER CERTIFICATE = [HomelabBackupCert])"
+                - name: SQL_BACKUP_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.sql.secretName must be set when SQL backup is enabled" .Values.homelabBackup.sources.sql.secretName | quote }}
+                      key: {{ required "sources.sql.secretKey must be set when SQL backup is enabled" .Values.homelabBackup.sources.sql.secretKey | quote }}
+                {{- end }}
+                {{- if .Values.homelabBackup.sources.minio.enabled }}
+                - name: MINIO_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.homelabBackup.sources.minio.secretName | quote }}
+                      key: {{ required "sources.minio.accessKeyKey must be set when MinIO backup is enabled" .Values.homelabBackup.sources.minio.accessKeyKey | quote }}
+                - name: MINIO_ENDPOINT
+                  value: {{ required "sources.minio.endpoint must be set when MinIO backup is enabled" .Values.homelabBackup.sources.minio.endpoint | quote }}
+                - name: MINIO_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.homelabBackup.sources.minio.secretName | quote }}
+                      key: {{ required "sources.minio.secretKeyKey must be set when MinIO backup is enabled" .Values.homelabBackup.sources.minio.secretKeyKey | quote }}
+                - name: MINIO_BUCKETS
+                  value: {{ join "," .Values.homelabBackup.sources.minio.buckets | quote }}
+                {{- end }}
+                {{- if .Values.homelabBackup.sources.kubernetes.enabled }}
+                - name: BACKUP_KUBERNETES_SECRETS_ENABLED
+                  value: "true"
+                - name: KUBERNETES_SECRET_REFS
+                  value: {{ join "," .Values.homelabBackup.sources.kubernetes.secretRefs | quote }}
+                {{- end }}
+              resources:
+                {{- toYaml .Values.homelabBackup.resources | nindent 16 }}
+              volumeMounts:
+                - name: backup-disk
+                  mountPath: /backup
+                - name: backup-device
+                  mountPath: /backup-device
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+          volumes:
+            - name: backup-disk
+              hostPath:
+                path: {{ .Values.homelabBackup.storage.hostPath | quote }}
+                type: Directory
+            - name: backup-device
+              hostPath:
+                path: {{ required "storage.expectedBlockDeviceHostPath must be set before enabling" .Values.homelabBackup.storage.expectedBlockDeviceHostPath | quote }}
+                type: BlockDevice
+{{- end }}
