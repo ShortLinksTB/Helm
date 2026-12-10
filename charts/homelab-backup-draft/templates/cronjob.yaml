@@ -5,6 +5,9 @@
 {{- if and .Values.sources.kubernetes.enabled (not .Values.sources.kubernetes.secretRefs) }}
 {{- fail "sources.kubernetes.secretRefs must be set when Kubernetes Secret backup is enabled" }}
 {{- end }}
+{{- if ne (len .Values.sources.kubernetes.secretRefs) (len (uniq .Values.sources.kubernetes.secretRefs)) }}
+{{- fail "sources.kubernetes.secretRefs must not contain duplicates" }}
+{{- end }}
 {{- range $ref := .Values.sources.kubernetes.secretRefs }}
 {{- $parts := splitList "/" $ref }}
 {{- if or (ne (len $parts) 2) (not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" (index $parts 0))) (not (regexMatch "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$" (index $parts 1))) }}
