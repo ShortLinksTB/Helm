@@ -69,7 +69,6 @@ backupMonitoring:
   pushgatewayImage: prom/pushgateway:v1.11.1
   storage: 1Gi
   alertAfterHours: 26
-  alertAfterHours: 26
   resources:
     requests:
       cpu: 25m
@@ -166,3 +165,94 @@ redisInsight:
     limits:
       cpu: 500m
       memory: 512Mi
+
+homelabBackup:
+  # Opt-in: keep disabled until the owner approves a controlled DEV run and isolated restore window.
+  enabled: false
+  schedule: "17 2 * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 3600
+  backoffLimit: 1
+  activeDeadlineSeconds: 21600
+
+  image:
+    repository: ghcr.io/shortlinkstb/homelab-backup
+    # Published by Infra workflow for merge commit 80608722830c9d8ad4e6ac4c30a84ef6ba3aca01.
+    digest: sha256:cc87a1df91c490f00867932b56dba84076e1e3b5cd18e113b126c906afeb71ce
+    pullPolicy: IfNotPresent
+
+  storage:
+    hostPath: /mnt/backup/homelab
+    mountPath: /backup
+    expectedFilesystemUUID: 89b60003-e2e9-44f1-9015-0492051e73a7
+    expectedBlockDeviceHostPath: /dev/disk/by-uuid/89b60003-e2e9-44f1-9015-0492051e73a7
+    markerFile: .homelab-backup-volume-uuid
+    nodeSelector:
+      kubernetes.io/hostname: thaibao-homelab
+
+  encryption:
+    # Public recipient only; the private key remains offline with the owner.
+    ageRecipient: age1pgpzjzu7dl5g2yzeqzad4vxdm6a980swughwwuewse6x37544esqmyke3y
+
+  # Source allowlists are owner-confirmed names only. Never place credential values here.
+  sources:
+    sql:
+      enabled: true
+      server: mssql,1433
+      login: homelab_backup
+      secretName: homelab-backup-sql
+      secretKey: password
+      serverBackupDirectory: /var/opt/mssql/backup
+      encryptionCertificate: HomelabBackupCert
+      databases:
+        - keycloak
+        - ShortLink
+        - PhotoBlog
+        - EmailAPI
+        - CompareShop
+        - CompareShopAuth
+    minio:
+      enabled: true
+      endpoint: minio:9000
+      secretName: homelab-backup-minio
+      accessKeyKey: access-key
+      secretKeyKey: secret-key
+      buckets:
+        - compareshop-files
+        - photoblog-media
+        - pulumi-state
+        - shortlink-ads
+    kubernetes:
+      enabled: false
+      # Owner-approved inventory. Enabling grants get (including Secret data access)
+      # to these exact DEV names; PRD namespaces are intentionally excluded.
+      secretRefs:
+        - shortlink-infra-dev/shortlink-infra-credentials
+        - shortlink-infra-dev/shortlink-test-identities
+        - shortlink-infra-dev/homelab-backup-sql
+        - shortlink-infra-dev/homelab-backup-minio
+        - compareshop-dev/compareshop-api-runtime
+        - compareshop-dev/compareshop-auth-api-publisher
+        - compareshop-dev/compareshop-auth-api-runtime
+        - compareshop-dev/compareshop-auth-api-signing-key
+        - compareshop-dev/compareshop-files-app-credentials
+        - compareshop-dev/compareshop-minio-credentials
+        - compareshop-dev/compareshop-mssql
+        - compareshop-dev/compareshop-qc-identities
+        - compareshop-dev/compareshop-shared-services
+        - compareshop-dev/rabbitmq-compareshop-credentials
+        - compareshop-dev/rabbitmq-compareshop-credentials-v2
+        - shortlink-dev/shortlink-infra-credentials
+        - shortlink-dev/shortlink-mssql
+    pulumi:
+      enabled: false
+
+  retentionDays: 30
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi

@@ -1,5 +1,7 @@
 # Homelab backup CronJob draft
 
+Lưu ý trạng thái: thư mục này là bản nháp cũ, không được Argo CD tham chiếu. Cấu hình tích hợp DEV đang được chuyển vào `charts/shortlink-infra-dev`; không bật hoặc cài chart nháp này.
+
 Draft only; not referenced by Argo CD and not applied. Values deliberately contain placeholders and no credentials. Do not enable for PRD without explicit owner `APPROVED` for the complete plan; PR Infra and Helm touching PRD are merged by the owner.
 
 Owner đã xác nhận HDD `/dev/sda1` dùng ext4, UUID `89b60003-e2e9-44f1-9015-0492051e73a7`, mount tại `/mnt/backup`; thư mục `/mnt/backup/homelab` có UID:GID `10001:10001`, quyền `0750`. `fstab` dùng UUID với `nofail`, `findmnt` thành công sau reboot. Node duy nhất là `thaibao-homelab`. Chart mount trực tiếp `/mnt/backup/homelab` vào `/backup`, không dùng `subPath`. Age recipient công khai đã cấu hình; khóa riêng owner giữ ngoại tuyến.
