@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: ghcr.io/shortlinkstb/shortlink-api
   # Promote the image currently deployed by the dev gate; Git source remains main.
-  tag: "168baff8ea3d8d1a5612b4747082f1b21f3fc257"
+  tag: "0444b0f948a7b24fbb1c881540317b23119007ab"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
