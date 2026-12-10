@@ -8,11 +8,11 @@ Owner đã xác nhận allowlist DEV trong GOOD-149. Database SQL: `keycloak`, `
 
 MinIO Secret `homelab-backup-minio` đã được owner xác nhận trong namespace `shortlink-infra-dev`, gồm key `access-key` và `secret-key`; user MinIO chỉ đọc đã được kiểm tra với đúng bốn bucket. Không đọc hoặc lưu giá trị Secret trong repo. Adapter ban đầu hiện có trong PR Infra: stream tar của từng bucket qua age, không ghi object plaintext ra disk; build/publish image và kiểm thử runtime vẫn chưa có.
 
-## Export Kubernetes Secret (đang opt-in, chưa cấu hình inventory)
+## Export Kubernetes Secret (đã cấu hình danh sách owner duyệt; vẫn tắt)
 
-Adapter hỗ trợ GET từng Secret theo `namespace/name`; chart tạo ServiceAccount và một Role/RoleBinding cho mỗi tên, chỉ có verb `get` trên đúng `resourceName`, không có `list/watch`. `sources.kubernetes.secretRefs` đang để rỗng và `sources.kubernetes.enabled` vẫn `false` cho tới khi owner xác nhận đủ inventory. Không tự điền danh sách suy đoán.
+Adapter hỗ trợ GET từng Secret theo `namespace/name`; chart tạo ServiceAccount và một Role/RoleBinding cho mỗi tên, chỉ có verb `get` trên đúng `resourceName`, không có `list/watch`. `sources.kubernetes.secretRefs` hiện chứa đúng inventory owner đã duyệt (bao gồm DEV và PRD); `sources.kubernetes.enabled` vẫn `false`. `ghcr-pull` và `sh.helm.release.v1.*` bị loại khỏi danh sách theo quyết định owner.
 
-Giới hạn quyền cần hiểu rõ: Kubernetes RBAC không thể cho phép GET metadata mà che trường `data`; quyền `get` Secret cho phép workload đọc toàn bộ value. Adapter giữ response trong bộ nhớ và chỉ ghi nội dung export vào pipe age; không tạo file plaintext hoặc log giá trị. Vì vậy đây là quyền đọc Secret bị giới hạn theo tên, không phải metadata-only access. Review quyền này trước khi owner bật nguồn.
+Giới hạn quyền cần hiểu rõ: Kubernetes RBAC không thể cho phép GET metadata mà che trường `data`; quyền `get` Secret cho phép workload đọc toàn bộ value. Adapter giữ response trong bộ nhớ và chỉ ghi nội dung export vào pipe age; không tạo file plaintext hoặc log giá trị. Vì vậy đây là quyền đọc Secret bị giới hạn theo tên, không phải metadata-only access. Nguồn vẫn tắt cho tới khi PR được review và owner quyết định bật; cấu hình PRD chỉ có hiệu lực nếu chart được triển khai với source bật.
 
 Cấu hình SQL tham chiếu login `homelab_backup` và Secret `homelab-backup-sql`, key `password`, qua `secretKeyRef`; manifest truyền allowlist sáu DB và bắt buộc adapter dùng options `COMPRESSION, CHECKSUM, ENCRYPTION (ALGORITHM = AES_256, SERVER CERTIFICATE = [HomelabBackupCert])`. Owner đã hoàn tất APPLY/VERIFY certificate và export private key; bản xuất được cất offline tách khỏi HDD, bản tạm trên mount đã xóa. Adapter source hiện có trong PR Infra và build container local đạt; GitHub build/publish chưa chạy, nên image tag vẫn là placeholder. CronJob vẫn `enabled: false`, không được Argo CD tham chiếu.
 
