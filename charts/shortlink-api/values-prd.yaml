@@ -23,7 +23,7 @@ env:
   databaseSecretName: shortlink-mssql
   databaseSecretKey: connection-string
   keycloakAuthority: https://keycloak.surl.blog/realms/shortlink
-  keycloakAudience: account
+  keycloakAudience: account,shortlink-admin-ui,compareshop-admin-ui
   minioEndpoint: minio.shortlink-infra-prd.svc.cluster.local:9000
   minioBucket: shortlink-ads
   minioUseSsl: false

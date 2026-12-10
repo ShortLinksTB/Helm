@@ -13,7 +13,7 @@ env:
   aspnetEnvironment: Development
   keycloakRequireHttpsMetadata: true
   keycloakAuthority: https://keycloak-shortlink-dev.devivu.fun/realms/shortlink
-  keycloakAudience: account
+  keycloakAudience: account,shortlink-admin-ui,compareshop-admin-ui
   minioPublicEndpoint: minio-s3-shortlink-dev.devivu.fun
   minioEndpoint: minio-s3-shortlink-dev.devivu.fun:9000
   corsOrigins:
