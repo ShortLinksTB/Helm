@@ -1,0 +1,27 @@
+groups:
+  - name: homelab-backup
+    rules:
+      - alert: HomelabBackupStale
+        expr: time() - homelab_backup_last_success_timestamp_seconds{job="homelab-backup"} > {{ mul .Values.backupMonitoring.alertAfterHours 3600 }}
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Homelab backup has not succeeded in over 26 hours
+          description: Check the last backup run and its redacted failure reason.
+      - alert: HomelabBackupMetricsMissing
+        expr: absent(homelab_backup_last_success_timestamp_seconds{job="homelab-backup"})
+        for: {{ .Values.backupMonitoring.alertAfterHours }}h
+        labels:
+          severity: warning
+        annotations:
+          summary: Homelab backup success metric has not been reported
+          description: No successful backup timestamp has reached Pushgateway for 26 hours.
+      - alert: HomelabBackupLastRunFailed
+        expr: homelab_backup_last_run_success{job="homelab-backup"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Last homelab backup run failed
+          description: Inspect the job status without printing environment or Secret values.

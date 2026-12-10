@@ -1,0 +1,148 @@
+{{- if .Values.enabled }}
+{{- if not (hasSuffix .Values.storage.expectedFilesystemUUID .Values.storage.expectedBlockDeviceHostPath) }}
+{{- fail "storage.expectedBlockDeviceHostPath must end with storage.expectedFilesystemUUID" }}
+{{- end }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: homelab-backup
+  labels:
+    app.kubernetes.io/name: homelab-backup
+    app.kubernetes.io/managed-by: Helm
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ .Values.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ .Values.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.backoffLimit }}
+      activeDeadlineSeconds: {{ .Values.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: homelab-backup
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            {{- toYaml .Values.storage.nodeSelector | nindent 12 }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: verify-backup-volume
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python", "-c", "from homelab_backup import validate_mount; validate_mount()"]
+              env:
+                - name: BACKUP_PATH
+                  value: /backup
+                - name: EXPECTED_FILESYSTEM_UUID
+                  value: {{ required "storage.expectedFilesystemUUID must be set before enabling" .Values.storage.expectedFilesystemUUID | quote }}
+                - name: EXPECTED_BLOCK_DEVICE_PATH
+                  value: /backup-device
+                - name: BACKUP_MARKER_FILE
+                  value: {{ required "storage.markerFile must be set before enabling" .Values.storage.markerFile | quote }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: backup-disk
+                  mountPath: /backup
+                  readOnly: true
+                - name: backup-device
+                  mountPath: /backup-device
+                  readOnly: true
+          containers:
+            - name: backup
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python", "/opt/homelab-backup/homelab_backup.py"]
+              env:
+                - name: BACKUP_PATH
+                  value: /backup
+                - name: EXPECTED_FILESYSTEM_UUID
+                  value: {{ required "storage.expectedFilesystemUUID must be set before enabling" .Values.storage.expectedFilesystemUUID | quote }}
+                - name: EXPECTED_BLOCK_DEVICE_PATH
+                  value: /backup-device
+                - name: BACKUP_MARKER_FILE
+                  value: {{ required "storage.markerFile must be set before enabling" .Values.storage.markerFile | quote }}
+                - name: AGE_RECIPIENT
+                  value: {{ required "encryption.ageRecipient must be set before enabling" .Values.encryption.ageRecipient | quote }}
+                - name: SQL_SERVER_BACKUP_DIRECTORY
+                  value: {{ .Values.sources.sql.serverBackupDirectory | quote }}
+                - name: RETENTION_DAYS
+                  value: {{ .Values.retentionDays | quote }}
+                {{- if .Values.monitoring.enabled }}
+                - name: PUSHGATEWAY_URL
+                  value: {{ .Values.monitoring.pushgatewayUrl | quote }}
+                {{- end }}
+                {{- if .Values.sources.sql.enabled }}
+                - name: SQL_BACKUP_LOGIN
+                  value: {{ required "sources.sql.login must be set when SQL backup is enabled" .Values.sources.sql.login | quote }}
+                - name: SQL_SERVER
+                  value: {{ required "sources.sql.server must be set when SQL backup is enabled" .Values.sources.sql.server | quote }}
+                - name: SQL_BACKUP_DATABASES
+                  value: {{ join "," .Values.sources.sql.databases | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_REQUIRED
+                  value: "true"
+                - name: SQL_BACKUP_ENCRYPTION_CERT
+                  value: {{ required "sources.sql.encryptionCertificate must be set when SQL backup is enabled" .Values.sources.sql.encryptionCertificate | quote }}
+                - name: SQL_BACKUP_ENCRYPTION_ALGORITHM
+                  value: "AES_256"
+                - name: SQL_BACKUP_ENCRYPTION_OPTIONS
+                  value: "COMPRESSION, CHECKSUM, ENCRYPTION (ALGORITHM = AES_256, SERVER CERTIFICATE = [HomelabBackupCert])"
+                - name: SQL_BACKUP_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.sql.secretName must be set when SQL backup is enabled" .Values.sources.sql.secretName | quote }}
+                      key: {{ required "sources.sql.secretKey must be set when SQL backup is enabled" .Values.sources.sql.secretKey | quote }}
+                {{- end }}
+                {{- if .Values.sources.minio.enabled }}
+                - name: MINIO_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.sources.minio.secretName | quote }}
+                      key: {{ required "sources.minio.accessKeyKey must be set when MinIO backup is enabled" .Values.sources.minio.accessKeyKey | quote }}
+                - name: MINIO_ENDPOINT
+                  value: {{ required "sources.minio.endpoint must be set when MinIO backup is enabled" .Values.sources.minio.endpoint | quote }}
+                - name: MINIO_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "sources.minio.secretName must be set when MinIO backup is enabled" .Values.sources.minio.secretName | quote }}
+                      key: {{ required "sources.minio.secretKeyKey must be set when MinIO backup is enabled" .Values.sources.minio.secretKeyKey | quote }}
+                - name: MINIO_BUCKETS
+                  value: {{ join "," .Values.sources.minio.buckets | quote }}
+                {{- end }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              volumeMounts:
+                - name: backup-disk
+                  mountPath: /backup
+                - name: backup-device
+                  mountPath: /backup-device
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+          volumes:
+            - name: backup-disk
+              hostPath:
+                path: {{ .Values.storage.hostPath | quote }}
+                type: Directory
+            - name: backup-device
+              hostPath:
+                path: {{ required "storage.expectedBlockDeviceHostPath must be set before enabling" .Values.storage.expectedBlockDeviceHostPath | quote }}
+                type: BlockDevice
+{{- end }}

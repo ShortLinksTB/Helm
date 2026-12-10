@@ -1,0 +1,44 @@
+{
+  "annotations": {"list": []},
+  "editable": false,
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "red", "value": 26}
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [
+        {"expr": "(time() - homelab_backup_last_success_timestamp_seconds{job=\"homelab-backup\"}) / 3600", "refId": "A"}
+      ],
+      "title": "Giờ từ lần backup thành công gần nhất",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "targets": [
+        {"expr": "homelab_backup_last_run_success{job=\"homelab-backup\"}", "legendFormat": "1 = đạt, 0 = lỗi", "refId": "A"}
+      ],
+      "title": "Kết quả lượt gần nhất",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "title": "Homelab backup",
+  "uid": "homelab-backup"
+}

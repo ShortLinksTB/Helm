@@ -77,6 +77,17 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/opt/mssql
+            {{- if .Values.mssql.backupDirectory.enabled }}
+            - name: backup-directory
+              mountPath: {{ .Values.mssql.backupDirectory.mountPath | quote }}
+            {{- end }}
+      {{- if .Values.mssql.backupDirectory.enabled }}
+      volumes:
+        - name: backup-directory
+          hostPath:
+            path: {{ .Values.mssql.backupDirectory.hostPath | quote }}
+            type: Directory
+      {{- end }}
   volumeClaimTemplates:
     - metadata:
         name: data
