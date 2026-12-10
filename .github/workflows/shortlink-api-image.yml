@@ -6,9 +6,10 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
-  update:
+  update-dev:
     if: github.event.client_payload.environment == 'dev'
     runs-on: ubuntu-latest
     steps:
@@ -31,3 +32,32 @@ jobs:
           git add charts/shortlink-api/values-dev.yaml
           git diff --cached --quiet || git commit -m "chore(shortlink-api): deploy ${TAG} to dev"
           git push origin main
+
+  propose-prd:
+    if: github.event.client_payload.environment == 'prd'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # prd always goes through an owner-reviewed PR, never a direct push --
+      # unlike dev, which auto-deploys on every build.
+      - name: Open image-bump PR for owner review
+        env:
+          TAG: ${{ github.event.client_payload.tag }}
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          branch="chore/shortlink-api-prd-${TAG}"
+          git checkout -b "$branch"
+          sed -i -E "s/^  tag: .*/  tag: \"${TAG}\"/" charts/shortlink-api/values-prd.yaml
+          git add charts/shortlink-api/values-prd.yaml
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(shortlink-api): promote ${TAG} to prd"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(shortlink-api): promote ${TAG} to prd" \
+            --body "Built from a manual workflow_dispatch run on ShortLinkAPI's \`main\` branch. Requires owner review and merge before ArgoCD sync."
