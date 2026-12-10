@@ -46,7 +46,7 @@ jobs:
       - name: Open image-bump PR for owner review
         env:
           TAG: ${{ github.event.client_payload.tag }}
-          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name github-actions[bot]
