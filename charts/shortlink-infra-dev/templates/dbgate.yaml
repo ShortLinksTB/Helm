@@ -47,6 +47,16 @@ spec:
           env:
             - name: CONNECTIONS
               value: mssql
+            - name: LOGIN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.dbgate.authSecret }}
+                  key: login
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.dbgate.authSecret }}
+                  key: password
             - name: LABEL_mssql
               value: ShortLink MSSQL
             - name: SERVER_mssql
@@ -54,12 +64,12 @@ spec:
             - name: PORT_mssql
               value: "1433"
             - name: USER_mssql
-              value: sa
+              value: dbgate_readonly
             - name: PASSWORD_mssql
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.credentialsSecret }}
-                  key: mssql-sa-password
+                  name: {{ .Values.dbgate.sqlCredentialsSecret }}
+                  key: password
             - name: ENGINE_mssql
               value: mssql@dbgate-plugin-mssql
             - name: READONLY_mssql
