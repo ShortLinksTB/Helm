@@ -55,6 +55,9 @@ sources:
       - shortlink-ads
   kubernetes:
     enabled: false
+    # Explicit namespace/name pairs only. Each rendered Role grants get on one Secret.
+    # Owner inventory is pending; keep this list empty and the source disabled until approved.
+    secretRefs: []
   pulumi:
     enabled: false
 
