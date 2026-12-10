@@ -55,6 +55,42 @@ sources:
       - shortlink-ads
   kubernetes:
     enabled: false
+    # Owner-approved inventory. Enabling grants get (including Secret data access)
+    # to these exact names; keep disabled until reviewed and explicitly enabled.
+    secretRefs:
+      - shortlink-infra-dev/shortlink-infra-credentials
+      - shortlink-infra-dev/shortlink-test-identities
+      - shortlink-infra-dev/homelab-backup-sql
+      - shortlink-infra-dev/homelab-backup-minio
+      - shortlink-infra-prd/shortlink-infra-credentials
+      - compareshop-dev/compareshop-api-runtime
+      - compareshop-dev/compareshop-auth-api-publisher
+      - compareshop-dev/compareshop-auth-api-runtime
+      - compareshop-dev/compareshop-auth-api-signing-key
+      - compareshop-dev/compareshop-files-app-credentials
+      - compareshop-dev/compareshop-minio-credentials
+      - compareshop-dev/compareshop-mssql
+      - compareshop-dev/compareshop-qc-identities
+      - compareshop-dev/compareshop-shared-services
+      - compareshop-dev/rabbitmq-compareshop-credentials
+      - compareshop-dev/rabbitmq-compareshop-credentials-v2
+      - compareshop-prd/compareshop-api-migration
+      - compareshop-prd/compareshop-api-rabbitmq
+      - compareshop-prd/compareshop-api-redis
+      - compareshop-prd/compareshop-api-runtime
+      - compareshop-prd/compareshop-auth-api-migration
+      - compareshop-prd/compareshop-auth-api-publisher
+      - compareshop-prd/compareshop-auth-api-runtime
+      - compareshop-prd/compareshop-auth-api-signing-key
+      - compareshop-prd/compareshop-files-app-credentials
+      - compareshop-prd/compareshop-minio-credentials
+      - compareshop-prd/email-api-db
+      - compareshop-prd/email-api-infra-credentials
+      - compareshop-prd/email-api-outbox-auth
+      - shortlink-dev/shortlink-infra-credentials
+      - shortlink-dev/shortlink-mssql
+      - shortlink-prd/shortlink-infra-credentials
+      - shortlink-prd/shortlink-mssql
   pulumi:
     enabled: false
 
