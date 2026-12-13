@@ -64,8 +64,8 @@ prometheus:
       memory: 512Mi
 
 backupMonitoring:
-  # Opt-in until the backup job is deployable and its metrics are validated.
-  enabled: false
+  # Enabled for the controlled acceptance run; runtime remains gated by a suspended CronJob.
+  enabled: true
   pushgatewayImage: prom/pushgateway:v1.11.1
   storage: 1Gi
   alertAfterHours: 26
@@ -167,8 +167,9 @@ redisInsight:
       memory: 512Mi
 
 homelabBackup:
-  # Opt-in: keep disabled until the owner approves a controlled DEV run and isolated restore window.
-  enabled: false
+  # Acceptance prep: owner must manually create the Job; do not schedule unattended runs.
+  enabled: true
+  suspend: true
   schedule: "17 2 * * *"
   successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 3

@@ -74,6 +74,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
 spec:
   schedule: {{ .Values.homelabBackup.schedule | quote }}
+  suspend: {{ .Values.homelabBackup.suspend }}
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: {{ .Values.homelabBackup.startingDeadlineSeconds }}
   successfulJobsHistoryLimit: {{ .Values.homelabBackup.successfulJobsHistoryLimit }}
