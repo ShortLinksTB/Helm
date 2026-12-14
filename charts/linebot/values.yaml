@@ -1,0 +1,24 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/shortlinkstb/linebot
+  tag: dev
+  pullPolicy: Always
+imagePullSecrets:
+  - name: ghcr-pull
+service:
+  port: 8080
+ingress:
+  enabled: true
+  className: nginx
+  host: linebot-dev.devivu.fun
+env:
+  secretName: linebot-channel
+  channelSecretKey: LINE_CHANNEL_SECRET
+  accessTokenKey: LINE_CHANNEL_ACCESS_TOKEN
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
