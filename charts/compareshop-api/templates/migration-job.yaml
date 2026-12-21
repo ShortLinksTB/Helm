@@ -5,6 +5,9 @@ metadata:
   name: {{ printf "%s-migration" (include "compareshop-api.fullname" .) | trunc 63 | trimSuffix "-" }}
   labels:
     {{- include "compareshop-api.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   completions: 1
   parallelism: 1

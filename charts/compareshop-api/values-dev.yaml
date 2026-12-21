@@ -21,6 +21,10 @@ database:
   secretKey: connection-string
   applyMigrations: false
 
+# Keep the migration hook disabled until the dedicated migration Secret is provisioned.
+migration:
+  enabled: false
+
 env:
   accessTradeSecretSync:
     enabled: true
