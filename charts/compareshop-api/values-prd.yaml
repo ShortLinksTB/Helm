@@ -53,6 +53,8 @@ env:
   minioAppPolicyName: compareshop-files-app
   minioAccessKeySecretKey: access-key
   minioSecretKeySecretKey: secret-key
+  affiliateIpHashKeySecretName: compareshop-api-runtime
+  affiliateIpHashKeySecretKey: affiliate-ip-hash-key
   bootstrapSuperAdminSubjects:
     - b17a7148-29c5-4cdd-8903-b26fd245e742
   adminReadOnlyRoles:
