@@ -5,7 +5,7 @@ minio:
 
 image:
   repository: ghcr.io/shortlinkstb/compareshop-api
-  tag: "8a48aad9ac850c21602078d8b69ef48ac1eb7b2a"
+  tag: 500593a45ab93fcb25a0a4b7a249684f5183a991
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -27,9 +27,10 @@ database:
   secretKey: connection-string
   applyMigrations: false
 
-# The one-off migration Job is intentionally deferred to a separate PR.
 migration:
-  enabled: false
+  enabled: true
+  secretName: compareshop-api-migration
+  secretKey: connection-string
 
 env:
   aspnetEnvironment: Production
@@ -73,7 +74,7 @@ workers:
   replicaCount: 1
   image:
     repository: ghcr.io/shortlinkstb/compareshop-api-workers
-    tag: "8a48aad9ac850c21602078d8b69ef48ac1eb7b2a"
+    tag: 500593a45ab93fcb25a0a4b7a249684f5183a991
     pullPolicy: IfNotPresent
   database:
     secretName: compareshop-api-runtime
