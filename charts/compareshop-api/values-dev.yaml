@@ -23,7 +23,7 @@ database:
 
 # Keep the migration hook disabled until the dedicated migration Secret is provisioned.
 migration:
-  enabled: false
+  enabled: true
 
 env:
   accessTradeSecretSync:
