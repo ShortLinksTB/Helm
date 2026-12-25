@@ -21,9 +21,9 @@ database:
   secretKey: connection-string
   applyMigrations: false
 
-# Keep the migration hook disabled until the dedicated migration Secret is provisioned.
+# Apply pending migrations before the dev workload syncs.
 migration:
-  enabled: false
+  enabled: true
 
 env:
   accessTradeSecretSync:
