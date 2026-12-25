@@ -24,4 +24,6 @@ Trước khi migration production, cần phê duyệt target và maintenance win
 
 Khi chạy migration thủ công, chạy Job AuthAPI trước, sau đó bật hook CompareShopAPI cho đúng môi trường. Chờ Job migration báo `Complete`, rồi kiểm tra EF migration history và health của service. Giữ `migration.enabled: false` ngoài rollout migration đã được phê duyệt. Argo CD tạo lại hook CompareShopAPI trước mỗi lần sync; khi bật hook, mọi lần sync đều phụ thuộc vào migration hoàn tất thành công.
 
+Lần đầu chỉ bật hook có thể không tạo sync mới dù Argo đã nhận revision và hiển thị `Synced`; khi đó cần bấm Sync thủ công một lần. Các lần deploy sau, khi CI cập nhật `image.tag`, tạo thay đổi manifest và hook sẽ chạy theo lần sync đó.
+
 Nếu migration lỗi, dừng rollout và kiểm tra log Job nhưng không để lộ thông tin kết nối. Helm rollback không hoàn tác thay đổi schema. Chỉ dùng forward-fix đã review hoặc migration rollback đã test khi an toàn với dữ liệu; nếu không, restore bản backup đã xác minh theo quy trình khôi phục database. Không bật các Job trong production values trước khi maintenance window và credential migration được phê duyệt rõ ràng.
