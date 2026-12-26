@@ -1,7 +1,7 @@
 replicaCount: 1
 environment: Development
 image:
-  tag: f60380e6d4d7ea05f3914fe17e4e92061793b594
+  tag: 421b09b03b72efb0196e262bb982d4baadf942a8
   pullPolicy: Always
 emailSending:
   mode: Mock
